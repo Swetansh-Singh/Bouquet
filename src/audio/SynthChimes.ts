@@ -12,6 +12,7 @@ export class SynthChimes {
   private padFilter: BiquadFilterNode | null = null;
 
   private muted = false;
+  private backgroundPaused = false;
   private initialized = false;
   private lastGlideChimeAt = 0;
 
@@ -19,6 +20,10 @@ export class SynthChimes {
   private readonly shimmerNotes = [587.33, 659.25, 739.99, 880.0, 987.77, 1174.66, 1318.51, 1479.98];
 
   public unlock(): void {
+    if (!document.hidden) {
+      this.backgroundPaused = false;
+    }
+
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return;
@@ -27,8 +32,15 @@ export class SynthChimes {
       this.initialized = true;
     }
 
-    if (this.ctx && this.ctx.state === 'suspended') {
-      void this.ctx.resume();
+    if (this.ctx && !this.backgroundPaused) {
+      if (this.ctx.state === 'suspended') {
+        void this.ctx.resume();
+      }
+      if (this.masterGain && !this.muted) {
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setTargetAtTime(0.72, now, 0.05);
+      }
     }
   }
 
@@ -41,9 +53,31 @@ export class SynthChimes {
     if (this.ctx && this.masterGain) {
       const now = this.ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setTargetAtTime(this.muted ? 0.0 : 0.72, now, 0.06);
+      this.masterGain.gain.setTargetAtTime(this.muted || this.backgroundPaused ? 0.0 : 0.72, now, 0.06);
     }
     return this.muted;
+  }
+
+  public setBackgroundPaused(paused: boolean): void {
+    if (this.backgroundPaused === paused) return;
+    this.backgroundPaused = paused;
+
+    if (!this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+
+    if (paused) {
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.setValueAtTime(0.0, now);
+      if (this.ctx.state === 'running') {
+        void this.ctx.suspend();
+      }
+    } else {
+      if (this.ctx.state === 'suspended') {
+        void this.ctx.resume();
+      }
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.setTargetAtTime(this.muted ? 0.0 : 0.72, now, 0.08);
+    }
   }
 
   public reset(): void {
@@ -58,7 +92,7 @@ export class SynthChimes {
 
   private buildGraph(ctx: AudioContext): void {
     const master = ctx.createGain();
-    master.gain.value = this.muted ? 0.0 : 0.72;
+    master.gain.value = this.muted || this.backgroundPaused ? 0.0 : 0.72;
 
     // Soft compressor prevents clipping during lush chord blooms
     const compressor = ctx.createDynamicsCompressor();
@@ -132,7 +166,7 @@ export class SynthChimes {
 
   /** Plays a single crystalline FM glass chime note */
   private playBell(freq: number, delaySec: number, volume: number, duration: number, modRatio = 2.0): void {
-    if (!this.ctx || !this.masterGain || !this.delayLeft || !this.delayRight || this.muted) return;
+    if (!this.ctx || !this.masterGain || !this.delayLeft || !this.delayRight || this.muted || this.backgroundPaused) return;
     const ctx = this.ctx;
     const start = ctx.currentTime + delaySec;
 
@@ -185,7 +219,7 @@ export class SynthChimes {
 
   /** Deep warm futuristic pulse thrum underneath touch transitions */
   private playNeonSubPulse(freq: number, volume: number, duration: number): void {
-    if (!this.ctx || !this.masterGain || this.muted) return;
+    if (!this.ctx || !this.masterGain || this.muted || this.backgroundPaused) return;
     const ctx = this.ctx;
     const now = ctx.currentTime;
 
@@ -278,7 +312,7 @@ export class SynthChimes {
 
   /** Soft crystalline micro-chime while gliding her finger-light across the rose */
   public playGlideSparkle(normalizedX: number): void {
-    if (!this.initialized || !this.ctx || this.muted) return;
+    if (!this.initialized || !this.ctx || this.muted || this.backgroundPaused) return;
     const now = performance.now();
     if (now - this.lastGlideChimeAt < 230) return;
     this.lastGlideChimeAt = now;

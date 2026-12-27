@@ -265,6 +265,27 @@ function bootstrap(): void {
     resetExperience();
   });
 
+  // Pause background synth hum whenever the tab or window is out of focus
+  document.addEventListener('visibilitychange', () => {
+    audio.setBackgroundPaused(document.hidden);
+  });
+  window.addEventListener('blur', () => {
+    audio.setBackgroundPaused(true);
+  });
+  window.addEventListener('focus', () => {
+    if (!document.hidden) {
+      audio.setBackgroundPaused(false);
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    audio.setBackgroundPaused(true);
+  });
+  window.addEventListener('pageshow', () => {
+    if (!document.hidden) {
+      audio.setBackgroundPaused(false);
+    }
+  });
+
   // --- Responsive Layout ---
   function handleResize(): void {
     const w = window.innerWidth;

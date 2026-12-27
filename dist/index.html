@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#020103" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>For Chayanika</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Space+Grotesk:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-UluuAcbE.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-DM416rbe.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-F_rhdKT8.css">
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Interactive 3D Neon Glass Origami Rose"></canvas>
+
+    <!-- Minimal diegetic HUD & Crisp Vectorized Living Typography -->
+    <div id="hud" class="hud">
+      <!-- Vectorized 3D-reactive typography (emerges organically from petal sparks on Touch 3) -->
+      <div id="living-text" class="living-text" aria-live="polite" aria-hidden="true">
+        <div id="living-lead" class="living-lead"></div>
+        <div class="living-divider" aria-hidden="true"></div>
+        <div id="living-name" class="living-name"></div>
+      </div>
+
+      <div id="prompt" class="prompt">
+        <span class="prompt-dot"></span>
+        <span class="prompt-text">Touch the dark</span>
+      </div>
+
+      <button
+        id="audio-toggle"
+        class="audio-toggle"
+        type="button"
+        aria-label="Toggle futuristic synth chimes"
+        title="Toggle audio"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path class="sound-body" d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path class="sound-wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path class="sound-wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          <line class="sound-mute" x1="22" y1="9" x2="16" y2="15" />
+          <line class="sound-mute" x1="16" y1="9" x2="22" y2="15" />
+        </svg>
+      </button>
+
+      <!-- Subtle 3-phase origami diamond markers -->
+      <div id="phase-dots" class="phase-dots" aria-hidden="true">
+        <span class="phase-diamond" data-phase="1"></span>
+        <span class="phase-diamond" data-phase="2"></span>
+        <span class="phase-diamond" data-phase="3"></span>
+      </div>
+
+      <!-- Subtle charge ring when holding the rose core for the secret message -->
+      <div id="hold-ring" class="hold-ring" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <circle class="hold-track" cx="32" cy="32" r="28" />
+          <circle id="hold-progress" class="hold-progress" cx="32" cy="32" r="28" />
+        </svg>
+      </div>
+
+      <!-- Reserved secret message glass veil (triggered by holding the rose heart after Phase 3) -->
+      <div id="secret-veil" class="secret-veil" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="secret-card">
+          <div class="secret-accent"></div>
+          <p id="secret-text" class="secret-text"></p>
+          <span class="secret-hint">Tap anywhere to return</span>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>

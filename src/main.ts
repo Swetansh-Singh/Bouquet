@@ -18,6 +18,7 @@ function bootstrap(): void {
   const phaseDotsEl = document.getElementById('phase-dots');
   const phaseDiamonds = Array.from(document.querySelectorAll<HTMLElement>('.phase-diamond'));
   const audioToggleEl = document.getElementById('audio-toggle');
+  const resetToggleEl = document.getElementById('reset-toggle');
   const secretVeilEl = document.getElementById('secret-veil');
   const secretTextEl = document.getElementById('secret-text');
 
@@ -190,13 +191,14 @@ function bootstrap(): void {
       audio.playTapPulse(ndcY);
     },
 
-    onFingerMove: (ndcX, ndcY, deltaYaw, isDragging, clientX, clientY, isPointerActive) => {
+    onFingerMove: (ndcX, ndcY, deltaYaw, deltaPitch, isDragging, clientX, clientY, isPointerActive) => {
       rose.setInteractiveTilt(ndcX, ndcY);
       livingText.setInteractiveSway(ndcX, ndcY);
       livingText.setFingerScreen(clientX, clientY, isPointerActive);
       if (isDragging) {
         rose.addUserRotation(deltaYaw);
-        if (currentPhase >= 1 && Math.abs(deltaYaw) > 0.014) {
+        rose.addUserPitch(deltaPitch);
+        if (currentPhase >= 1 && (Math.abs(deltaYaw) > 0.014 || Math.abs(deltaPitch) > 0.014)) {
           audio.playGlideSparkle(ndcX);
         }
       }
@@ -228,6 +230,39 @@ function bootstrap(): void {
     e.stopPropagation();
     const muted = audio.toggleMute();
     audioToggleEl.classList.toggle('muted', muted);
+  });
+
+  // Reset button
+  function resetExperience(): void {
+    currentPhase = 0;
+    targetAwakeness = 0.0;
+    targetBloomEnergy = 0.0;
+    promptHideTimer = 0;
+
+    controller.reset();
+    rose.reset();
+    livingText.reset();
+    audio.reset();
+    updateCameraTargetsForPhase(0);
+
+    phaseDiamonds.forEach((el) => el.classList.remove('active'));
+    phaseDotsEl?.classList.remove('completed');
+    audioToggleEl?.classList.remove('visible');
+    secretVeilEl?.classList.remove('open');
+    secretVeilEl?.setAttribute('aria-hidden', 'true');
+
+    if (promptTextEl && promptEl) {
+      promptTextEl.textContent = EXPERIENCE_CONFIG.prompts.idle;
+      promptEl.classList.remove('hidden');
+    }
+  }
+
+  resetToggleEl?.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+  });
+  resetToggleEl?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    resetExperience();
   });
 
   // --- Responsive Layout ---

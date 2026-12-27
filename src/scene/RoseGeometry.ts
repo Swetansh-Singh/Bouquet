@@ -595,6 +595,8 @@ export class OrigamiRose {
   private targetTiltZ = 0;
   private userYaw = 0;
   private targetUserYaw = 0;
+  private userPitch = 0;
+  private targetUserPitch = 0;
   private autoSpinAngle = 0;
   private pulseExcite = 0;
 
@@ -785,6 +787,16 @@ export class OrigamiRose {
     this.phaseElapsed = 0;
   }
 
+  public reset(): void {
+    this.phase = 0;
+    this.phaseElapsed = 0;
+    this.targetTiltX = 0;
+    this.targetTiltZ = 0;
+    this.targetUserYaw = 0;
+    this.targetUserPitch = 0;
+    this.pulseExcite = 0;
+  }
+
   public triggerPulseExcite(strength = 1.0): void {
     this.pulseExcite = Math.min(1.2, this.pulseExcite + strength * 0.75);
   }
@@ -796,6 +808,10 @@ export class OrigamiRose {
 
   public addUserRotation(deltaYaw: number): void {
     this.targetUserYaw += deltaYaw;
+  }
+
+  public addUserPitch(deltaPitch: number): void {
+    this.targetUserPitch = THREE.MathUtils.clamp(this.targetUserPitch + deltaPitch, -0.35, 0.85);
   }
 
   public getPetalTipWorldPositions(): THREE.Vector3[] {
@@ -837,12 +853,13 @@ export class OrigamiRose {
     this.autoSpinAngle += dt * spinRate;
 
     this.userYaw += (this.targetUserYaw - this.userYaw) * fastLerp;
+    this.userPitch += (this.targetUserPitch - this.userPitch) * fastLerp;
     this.tiltX += (this.targetTiltX - this.tiltX) * mediumLerp;
     this.tiltZ += (this.targetTiltZ - this.tiltZ) * mediumLerp;
 
-    // Gentle forward pitch so mobile viewers look gracefully into the rose's spiral heart
-    const presentationPitch = this.phase >= 2 ? 0.34 : 0.22;
-    this.root.rotation.x = presentationPitch + this.tiltX;
+    // Forward pitch so the rose's spiral top is clearly visible, plus interactive vertical rotation
+    const presentationPitch = this.phase >= 2 ? 0.44 : 0.32;
+    this.root.rotation.x = presentationPitch + this.userPitch + this.tiltX;
     this.root.rotation.z = this.tiltZ;
     this.root.rotation.y = this.autoSpinAngle + this.userYaw;
 

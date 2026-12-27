@@ -46,6 +46,16 @@ export class SynthChimes {
     return this.muted;
   }
 
+  public reset(): void {
+    if (this.ctx && this.padGain && this.padFilter) {
+      const now = this.ctx.currentTime;
+      this.padGain.gain.cancelScheduledValues(now);
+      this.padGain.gain.setTargetAtTime(0.0001, now, 0.35);
+      this.padFilter.frequency.cancelScheduledValues(now);
+      this.padFilter.frequency.setTargetAtTime(260, now, 0.4);
+    }
+  }
+
   private buildGraph(ctx: AudioContext): void {
     const master = ctx.createGain();
     master.gain.value = this.muted ? 0.0 : 0.72;

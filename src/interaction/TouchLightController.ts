@@ -9,6 +9,7 @@ export interface TouchControllerCallbacks {
     ndcX: number,
     ndcY: number,
     deltaX: number,
+    deltaY: number,
     isDragging: boolean,
     clientX: number,
     clientY: number,
@@ -71,6 +72,25 @@ export class TouchLightController {
     this.holdDuration = 0;
     this.holdCharge = 0;
     this.holdingCore = false;
+    this.updateHoldRingVisual(0, 0, 0, false);
+  }
+
+  public reset(): void {
+    this.phase = 0;
+    this.holdCharge = 0;
+    this.isSecretOpen = false;
+    this.pointerActive = false;
+    this.activePointerId = null;
+    this.totalDragDist = 0;
+    this.lastPhaseAdvanceTime = -10;
+    this.holdDuration = 0;
+    this.holdingCore = false;
+    this.targetLightIntensity = 0;
+    this.lingerTimer = 0;
+    this.pulseStrength = 0;
+    this.pulseRadius = 10;
+    this.sharedUniforms.uPulseStrength.value = 0;
+    this.sharedUniforms.uHoldCharge.value = 0;
     this.updateHoldRingVisual(0, 0, 0, false);
   }
 
@@ -152,7 +172,7 @@ export class TouchLightController {
       this.callbacks.onPulseTap(worldPos, this.ndc.y, e.clientX);
     }
 
-    this.callbacks.onFingerMove(this.ndc.x, this.ndc.y, 0, false, e.clientX, e.clientY, true);
+    this.callbacks.onFingerMove(this.ndc.x, this.ndc.y, 0, 0, false, e.clientX, e.clientY, true);
   };
 
   private readonly handlePointerMove = (e: PointerEvent): void => {
@@ -175,7 +195,8 @@ export class TouchLightController {
     this.lingerTimer = 0.06;
 
     const normDeltaX = (dx / Math.max(window.innerWidth, 320)) * Math.PI * 1.45;
-    this.callbacks.onFingerMove(this.ndc.x, this.ndc.y, normDeltaX, true, e.clientX, e.clientY, true);
+    const normDeltaY = (dy / Math.max(window.innerHeight, 320)) * Math.PI * 1.05;
+    this.callbacks.onFingerMove(this.ndc.x, this.ndc.y, normDeltaX, normDeltaY, true, e.clientX, e.clientY, true);
   };
 
   private readonly handlePointerUp = (e: PointerEvent): void => {
@@ -187,7 +208,7 @@ export class TouchLightController {
     this.updateHoldRingVisual(0, 0, 0, false);
 
     // Return tilt gently toward center once finger lifts
-    this.callbacks.onFingerMove(0, 0, 0, false, this.lastClientX, this.lastClientY, false);
+    this.callbacks.onFingerMove(0, 0, 0, 0, false, this.lastClientX, this.lastClientY, false);
   };
 
   private updateHoldRingVisual(x: number, y: number, progress: number, visible: boolean): void {

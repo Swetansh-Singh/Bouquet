@@ -283,6 +283,35 @@ export class LivingText {
     this.targetSwayY = ny;
   }
 
+  public reset(): void {
+    this.active = false;
+    this.emergeTime = 0;
+    this.swayX = 0;
+    this.swayY = 0;
+    this.targetSwayX = 0;
+    this.targetSwayY = 0;
+    this.pulseWaveTime = -10;
+    this.fingerActive = false;
+
+    this.containerEl?.classList.remove('revealed');
+    this.containerEl?.setAttribute('aria-hidden', 'true');
+    if (this.containerEl) {
+      this.containerEl.style.transform = '';
+    }
+
+    for (const l of this.letters) {
+      l.reveal = 0;
+      l.currentGlow = 0;
+      l.el.style.opacity = '';
+      l.el.style.transform = '';
+      l.el.style.color = '';
+      l.el.style.textShadow = '';
+    }
+
+    this.sparkAlphas.fill(0);
+    (this.sparkGeometry.attributes.aAlpha as THREE.BufferAttribute).needsUpdate = true;
+  }
+
   public update(dt: number, elapsed: number): void {
     if (!this.active) return;
 
